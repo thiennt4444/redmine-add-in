@@ -31,4 +31,70 @@ class GanttPlusControllerTest < Redmine::ControllerTest
     get :data, params: { project_id: 1 }
     assert_response :forbidden
   end
+
+  D = Date.new(2026, 3, 2)
+
+  def patch_dates(id, start, due, project: 1)
+    patch :update_issue, params: { project_id: project, id: id, start_date: start, due_date: due }
+  end
+
+  def editable_issue
+    Role.find(1).add_permission!(:edit_gantt_plus)
+    Role.find(1).add_permission!(:edit_issues)
+    Issue.generate!(project_id: 1, assigned_to_id: 2, start_date: D, due_date: D + 2)
+  end
+
+  def test_update_issue_changes_dates_and_writes_journal
+    i = editable_issue
+    assert_difference 'Journal.count', 1 do
+      patch_dates(i.id, (D + 7).to_s, (D + 9).to_s)
+    end
+    assert_response :success
+    assert_equal({ 'ok' => true }, JSON.parse(response.body))
+    i.reload
+    assert_equal D + 7, i.start_date
+    assert_equal D + 9, i.due_date
+  end
+
+  def test_update_issue_rejects_bad_dates
+    i = editable_issue
+    patch_dates(i.id, 'nope', (D + 1).to_s)
+    assert_response :unprocessable_entity
+    patch_dates(i.id, (D + 5).to_s, (D + 1).to_s) # due before start
+    assert_response :unprocessable_entity
+    assert_equal D, i.reload.start_date
+  end
+
+  def test_update_issue_needs_plugin_permission
+    i = editable_issue
+    Role.find(1).remove_permission!(:edit_gantt_plus)
+    patch_dates(i.id, (D + 7).to_s, (D + 9).to_s)
+    assert_response :forbidden
+    assert_equal D, i.reload.start_date
+  end
+
+  def test_update_issue_needs_issue_edit_permission
+    i = editable_issue
+    Role.find(1).remove_permission!(:edit_issues)
+    patch_dates(i.id, (D + 7).to_s, (D + 9).to_s)
+    assert_response :forbidden
+    assert_equal D, i.reload.start_date
+  end
+
+  def test_update_issue_unknown_issue_is_404
+    editable_issue
+    patch_dates(999_999, D.to_s, D.to_s)
+    assert_response :not_found
+  end
+
+  def test_data_marks_editable
+    i = editable_issue
+    get :data, params: { project_id: 1 }
+    t = JSON.parse(response.body)['tasks'].find { |x| x['issue_id'] == i.id }
+    assert_equal true, t['editable']
+    Role.find(1).remove_permission!(:edit_gantt_plus)
+    get :data, params: { project_id: 1 }
+    t = JSON.parse(response.body)['tasks'].find { |x| x['issue_id'] == i.id }
+    assert_equal false, t['editable']
+  end
 end

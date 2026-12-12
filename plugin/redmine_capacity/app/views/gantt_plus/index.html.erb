@@ -15,6 +15,10 @@
 
 <div id="gantt-plus"
      data-url="<%= project_gantt_plus_data_path(@project, closed: (@show_closed ? '1' : nil)) %>"
+     data-can-edit="<%= User.current.allowed_to?(:edit_gantt_plus, @project) ? '1' : '0' %>"
+     data-update-url="<%= project_gantt_plus_issue_path(@project, ':id') %>"
+     data-readonly-msg="<%= l(:label_gantt_read_only) %>"
+     data-save-failed="<%= l(:label_gantt_save_failed) %>"
      data-lang="<%= current_language.to_s %>"
      data-empty="<%= l(:label_gantt_empty) %>"
      data-truncated="<%= l(:label_gantt_truncated) %>"

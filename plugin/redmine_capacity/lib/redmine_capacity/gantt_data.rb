@@ -88,6 +88,7 @@ module RedmineCapacity
         dependencies: Array(deps),
         custom_class: css_class(issue, due, closed),
         issue_id: issue.id,
+        editable: editable?(issue),
         project_id: issue.project_id,
         url: Rails.application.routes.url_helpers.issue_path(issue),
         project: issue.project.name,
@@ -96,6 +97,15 @@ module RedmineCapacity
         start_date: start.to_s,
         due_date: due.to_s
       }
+    end
+
+    # Dates can be changed from the chart only when the user holds the plugin permission,
+    # may edit the issue, and the workflow allows editing both dates (not derived from children).
+    def editable?(issue)
+      @user.allowed_to?(:edit_gantt_plus, issue.project) &&
+        issue.attributes_editable?(@user) &&
+        issue.safe_attribute?('start_date', @user) &&
+        issue.safe_attribute?('due_date', @user)
     end
 
     def label(issue)

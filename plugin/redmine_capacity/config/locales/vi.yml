@@ -26,6 +26,9 @@ vi:
   label_export_projects_leader: 'Leader: nhập cột TIẾN ĐỘ và TRẠNG THÁI hằng tuần'
   label_export_invalid_list: Vui lòng chọn từ danh sách
   label_export_pick_list: Chọn một giá trị từ danh sách
+  permission_edit_gantt_plus: Đổi ngày công việc trong Gantt+
+  label_gantt_read_only: Không thể đổi ngày công việc này ở đây
+  label_gantt_save_failed: Không lưu được ngày mới
   label_gantt_plus: Gantt+
   label_gantt_show_closed: Hiện cả công việc đã đóng
   label_gantt_empty: Không có công việc nào có ngày để hiển thị

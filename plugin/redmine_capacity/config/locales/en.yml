@@ -26,6 +26,9 @@ en:
   label_export_projects_leader: Leaders enter Schedule and weekly Status
   label_export_invalid_list: Please choose a value from the list
   label_export_pick_list: Choose a value from the list
+  permission_edit_gantt_plus: Change issue dates in Gantt+
+  label_gantt_read_only: This issue cannot be rescheduled here
+  label_gantt_save_failed: Could not save the new dates
   label_gantt_plus: Gantt+
   label_gantt_show_closed: Show closed issues
   label_gantt_empty: No issues with dates to display

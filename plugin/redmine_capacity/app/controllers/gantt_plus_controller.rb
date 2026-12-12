@@ -4,6 +4,11 @@ class GanttPlusController < ApplicationController
 
   def index
     @show_closed = params[:closed] == '1'
+    @can_see_load = User.current.allowed_to?(:view_capacity, @project)
+    return unless @can_see_load
+
+    from = parse_iso(params[:heat_from]) || Date.today
+    @heat = RedmineCapacity::LoadHeatmap.new(@project, from: from, weeks: params[:heat_weeks] || 12)
   end
 
   def data

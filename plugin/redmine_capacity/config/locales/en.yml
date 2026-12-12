@@ -30,6 +30,9 @@ en:
   label_gantt_read_only: This issue cannot be rescheduled here
   label_gantt_save_failed: Could not save the new dates
   label_gantt_conflict: Someone else changed this issue. The chart was reloaded, please try again
+  label_load_heatmap: Team load by week
+  label_load_from: From
+  label_load_weeks: Weeks
   label_gantt_plus: Gantt+
   label_gantt_show_closed: Show closed issues
   label_gantt_empty: No issues with dates to display

@@ -19,3 +19,15 @@
 .gp-c-user { flex: 0 0 95px; width: 95px; }
 .gp-c-date { flex: 0 0 80px; width: 80px; color: #555; }
 .gp-indent { padding-left: 18px; }
+.gp-heat-title { margin-top: 24px; }
+.gp-heat-scroll { overflow-x: auto; }
+.gp-heat { border-collapse: collapse; font-size: 12px; }
+.gp-heat th, .gp-heat td { border: 1px solid #e5e7eb; padding: 4px 6px; text-align: center; min-width: 46px; white-space: nowrap; }
+.gp-heat th.gp-heat-user { text-align: left; min-width: 160px; background: #f3f4f6; position: sticky; left: 0; }
+.gp-heat th.gp-heat-now { background: #dbeafe; }
+.gp-h1 { background: #dcfce7; color: #166534; }
+.gp-h2 { background: #86efac; color: #14532d; }
+.gp-h3 { background: #fde68a; color: #78350f; }
+.gp-h4 { background: #f87171; color: #fff; font-weight: 700; }
+.gp-heat-legend span { display: inline-block; padding: 2px 8px; margin-right: 4px; border-radius: 3px; font-size: 11px; }
+.gp-filter label { margin-right: 14px; }

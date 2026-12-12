@@ -126,4 +126,22 @@ class GanttPlusControllerTest < Redmine::ControllerTest
     t = JSON.parse(response.body)['tasks'].find { |x| x['issue_id'] == i.id }
     assert_equal i.lock_version, t['lock_version']
   end
+
+  def test_index_shows_heatmap_with_view_capacity
+    Role.find(1).add_permission!(:view_capacity)
+    ResourceAllocation.delete_all
+    ResourceAllocation.create!(user_id: 2, project_id: 1, start_date: Date.today.beginning_of_week,
+                               end_date: Date.today.beginning_of_week + 4, percent: 100)
+    get :index, params: { project_id: 1 }
+    assert_response :success
+    assert_select 'table.gp-heat'
+    assert_select 'td.gp-h3', minimum: 1
+  end
+
+  def test_index_hides_heatmap_without_view_capacity
+    Role.find(1).remove_permission!(:view_capacity)
+    get :index, params: { project_id: 1 }
+    assert_response :success
+    assert_select 'table.gp-heat', false
+  end
 end

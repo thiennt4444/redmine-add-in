@@ -10,6 +10,11 @@
 
 <%= form_tag project_gantt_plus_path(@project), method: :get, class: 'gp-filter' do %>
   <label><%= check_box_tag 'closed', '1', @show_closed %> <%= l(:label_gantt_show_closed) %></label>
+  <% if @can_see_load %>
+    <label><%= l(:label_load_from) %> <%= date_field_tag 'heat_from', params[:heat_from] %></label>
+    <label><%= l(:label_load_weeks) %>
+      <%= select_tag 'heat_weeks', options_for_select([8, 12, 20, 26], params[:heat_weeks] || 12) %></label>
+  <% end %>
   <%= submit_tag l(:button_apply), name: nil, class: 'small' %>
 <% end %>
 
@@ -25,3 +30,41 @@
      data-open="<%= l(:label_gantt_open_issue) %>"
      data-labels='<%= { assignee: l(:field_assigned_to), status: l(:field_status), start: l(:field_start_date),
                         due: l(:field_due_date), task: l(:label_issue), done: l(:field_done_ratio), project: l(:field_project) }.to_json %>'></div>
+
+<% if @can_see_load %>
+  <h3 class="gp-heat-title"><%= l(:label_load_heatmap) %></h3>
+  <% if @heat.users.empty? %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% else %>
+    <div class="gp-heat-scroll">
+    <table class="gp-heat">
+      <thead>
+        <tr>
+          <th class="gp-heat-user"><%= l(:field_user) %></th>
+          <% @heat.weeks.each do |w| %>
+            <th class="<%= 'gp-heat-now' if w == Date.today.beginning_of_week %>"><%= w.strftime('%d/%m') %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @heat.users.each do |u| %>
+          <tr>
+            <th class="gp-heat-user"><%= link_to_user u %></th>
+            <% @heat.weeks.each do |w| %>
+              <% c = @heat.cell(u, w) %>
+              <td class="gp-h<%= RedmineCapacity::LoadHeatmap.level(c.percent) %>"
+                  title="<%= c.breakdown.map { |n, p| "#{n}: #{p}%" }.join(' | ') %>">
+                <%= c.percent > 0 ? "#{c.percent.round}%" : '' %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    </div>
+    <p class="gp-heat-legend">
+      <span class="gp-h1">&lt; 50%</span> <span class="gp-h2">50-80%</span>
+      <span class="gp-h3">80-100%</span> <span class="gp-h4">&gt; 100%</span>
+    </p>
+  <% end %>
+<% end %>

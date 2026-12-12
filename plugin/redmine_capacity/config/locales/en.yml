@@ -1,6 +1,8 @@
 en:
   label_capacity: Capacity
   setting_weekly_hours: Default weekly hours
+  setting_holidays: Holidays
+  label_weekly_load: Weekly load (%)
   label_weekly_hours: Weekly working hours
   label_hours_per_week: Hours per week
   label_allocations: Allocations

@@ -4,6 +4,13 @@ class CapacityController < ApplicationController
   def index
     @members = @project.users.active.sorted.to_a
     @hours = @members.index_with { |u| UserCapacity.hours_for(u) }
+    from = begin
+      params[:from].present? ? Date.parse(params[:from]) : Date.today
+    rescue ArgumentError
+      Date.today
+    end
+    @calc = RedmineCapacity::WeeklyCalculator.new(@project.self_and_descendants.pluck(:id), from, from + 27)
+    @totals = @calc.totals
   end
 
   def update_hours

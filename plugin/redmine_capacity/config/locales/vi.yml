@@ -1,6 +1,8 @@
 vi:
   label_capacity: Năng lực
   setting_weekly_hours: Giờ làm chuẩn mỗi tuần
+  setting_holidays: Ngày nghỉ lễ
+  label_weekly_load: Tải theo tuần (%)
   label_weekly_hours: Giờ làm việc chuẩn mỗi tuần
   label_hours_per_week: Giờ/tuần
   label_allocations: Phân bổ nhân sự

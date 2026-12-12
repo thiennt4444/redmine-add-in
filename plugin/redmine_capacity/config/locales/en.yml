@@ -13,6 +13,19 @@ en:
   label_export_id: ID
   label_export_item: Item
   label_export_weekly_share: Weekly allocation per item
+  setting_divisions: Divisions (dropdown)
+  setting_divisions_hint: One per line. Empty = built-in list
+  setting_status_map: Status mapping
+  setting_status_map_hint: One per line, "Redmine status = Excel status", e.g. In Progress = Lập trình
+  label_export_stt: No.
+  label_export_owner: Owner
+  label_export_progress: Schedule
+  label_export_status: Status
+  label_export_note: Note
+  label_export_projects_grey: Grey cells are filled automatically
+  label_export_projects_leader: Leaders enter Schedule and weekly Status
+  label_export_invalid_list: Please choose a value from the list
+  label_export_pick_list: Choose a value from the list
   label_weekly_hours: Weekly working hours
   label_hours_per_week: Hours per week
   label_allocations: Allocations

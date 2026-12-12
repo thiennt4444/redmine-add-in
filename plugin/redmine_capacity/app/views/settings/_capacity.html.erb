@@ -3,6 +3,16 @@
   <%= text_field_tag 'settings[weekly_hours]', @settings['weekly_hours'], size: 4 %>
 </p>
 <p>
+  <label><%= l(:setting_divisions) %></label>
+  <%= text_area_tag 'settings[divisions]', @settings['divisions'], rows: 4, cols: 50 %>
+  <em class="info"><%= l(:setting_divisions_hint) %></em>
+</p>
+<p>
+  <label><%= l(:setting_status_map) %></label>
+  <%= text_area_tag 'settings[status_map]', @settings['status_map'], rows: 6, cols: 50 %>
+  <em class="info"><%= l(:setting_status_map_hint) %></em>
+</p>
+<p>
   <label><%= l(:setting_holidays) %></label>
   <%= text_area_tag 'settings[holidays]', @settings['holidays'], rows: 3, cols: 50 %>
   <em class="info">YYYY-MM-DD, comma separated</em>

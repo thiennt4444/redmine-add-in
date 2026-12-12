@@ -13,6 +13,19 @@ vi:
   label_export_id: ID
   label_export_item: Tên hạng mục
   label_export_weekly_share: Tỉ trọng phân bổ cho từng công việc theo tuần
+  setting_divisions: Bộ phận (menu thả xuống)
+  setting_divisions_hint: Mỗi dòng một bộ phận. Để trống = dùng danh sách có sẵn
+  setting_status_map: Ánh xạ trạng thái
+  setting_status_map_hint: Mỗi dòng "Trạng thái Redmine = Trạng thái Excel", ví dụ In Progress = Lập trình
+  label_export_stt: STT
+  label_export_owner: OWNER
+  label_export_progress: TIẾN ĐỘ
+  label_export_status: TRẠNG THÁI
+  label_export_note: Ghi chú
+  label_export_projects_grey: 'Màu xám: tự động điền - KHÔNG CHỈNH SỬA'
+  label_export_projects_leader: 'Leader: nhập cột TIẾN ĐỘ và TRẠNG THÁI hằng tuần'
+  label_export_invalid_list: Vui lòng chọn từ danh sách
+  label_export_pick_list: Chọn một giá trị từ danh sách
   label_weekly_hours: Giờ làm việc chuẩn mỗi tuần
   label_hours_per_week: Giờ/tuần
   label_allocations: Phân bổ nhân sự

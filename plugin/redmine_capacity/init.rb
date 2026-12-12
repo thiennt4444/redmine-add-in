@@ -7,7 +7,7 @@ Redmine::Plugin.register :redmine_capacity do
   version '0.1.0'
   requires_redmine version_or_higher: '5.0'
 
-  settings default: { 'weekly_hours' => '40', 'holidays' => '' }, partial: 'settings/capacity'
+  settings default: { 'weekly_hours' => '40', 'holidays' => '', 'divisions' => '', 'status_map' => '' }, partial: 'settings/capacity'
 
   project_module :capacity do
     permission :view_capacity, { capacity: [:index, :export], capacity_allocations: [:index] }, read: true

@@ -18,8 +18,12 @@ class CapacityExportTest < Redmine::ControllerTest
     ResourceAllocation.create!(user_id: 2, project_id: 1, start_date: MON, end_date: MON + 4, percent: 50)
   end
 
-  def sheet_xml(body)
-    Zip::File.open_buffer(StringIO.new(body)) { |z| return z.read('xl/worksheets/sheet1.xml') }
+  def sheet_xml(body, n = 2)
+    Zip::File.open_buffer(StringIO.new(body)) { |z| return z.read("xl/worksheets/sheet#{n}.xml").force_encoding("UTF-8") }
+  end
+
+  def workbook_xml(body)
+    Zip::File.open_buffer(StringIO.new(body)) { |z| return z.read("xl/workbook.xml").force_encoding("UTF-8") }
   end
 
   def test_export_xlsx_layout
@@ -33,6 +37,30 @@ class CapacityExportTest < Redmine::ControllerTest
     assert_includes xml, 'ecookbook'
     assert_includes xml, '<v>0.5</v>'
     assert_includes xml, 'SUBTOTAL(9,G7:G7)'
+  end
+
+  def test_sheets_and_division_dropdown
+    get :export, params: { project_id: 1, from: MON.to_s, weeks: 2 }
+    wb = workbook_xml(response.body)
+    %w[Danh Capacity Projects].each { |n| assert_includes wb, n }
+    cap = sheet_xml(response.body, 2)
+    assert_match(/<dataValidation[^>]*type="list"[^>]*>/, cap)
+    assert_includes cap, "'Danh mục'!$A$3:$A$6"
+    assert_includes sheet_xml(response.body, 1), 'Phát triển Ngân hàng lõi'
+  end
+
+  def test_custom_divisions_setting
+    Setting.plugin_redmine_capacity = Setting.plugin_redmine_capacity.merge('divisions' => "A\nB\nC")
+    get :export, params: { project_id: 1, from: MON.to_s, weeks: 1 }
+    assert_includes sheet_xml(response.body, 2), "$A$3:$A$5"
+  end
+
+  def test_projects_sheet_lists_item_with_dropdowns
+    get :export, params: { project_id: 1, from: MON.to_s, weeks: 2 }
+    xml = sheet_xml(response.body, 3)
+    assert_includes xml, 'ecookbook'
+    assert_includes xml, "'Danh mục'!$E$3:$E$6"
+    assert_includes xml, "'Danh mục'!$C$3:$C$11"
   end
 
   def test_export_without_data_still_builds

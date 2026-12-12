@@ -3,13 +3,15 @@ module RedmineCapacity
   #
   # Sources, in priority order:
   #   1. ResourceAllocation rows (explicit %).
-  #   2. Open issues with assignee, start/due date and estimated_hours, spread evenly
-  #      over working days. Skipped when an allocation already covers that issue + user.
+  #   2. Open issues with assignee, start/due date and estimated_hours. Remaining hours
+  #      (estimated * (1 - done_ratio)) are spread evenly over working days from today
+  #      (or start date) to the due date. Skipped when an allocation already covers that issue + user.
   # Working days: Redmine non_working_week_days setting minus plugin "holidays" setting.
   class WeeklyCalculator
     Entry = Struct.new(:user_id, :project_id, :issue_id, :week_start, :percent, :hours, :source)
 
-    def initialize(project_ids, from, to)
+    def initialize(project_ids, from, to, today: Date.today)
+      @today = today
       @project_ids = Array(project_ids)
       @from = from.beginning_of_week
       @to = to.end_of_week
@@ -87,11 +89,17 @@ module RedmineCapacity
                    .where('start_date <= ? AND due_date >= ?', @to, @from)
       scope.flat_map do |i|
         next [] if covered.include?([i.assigned_to_id, i.id])
-        total_wd = working_days(i.start_date, i.due_date)
+        remaining = i.estimated_hours.to_f * (100 - i.done_ratio.to_i) / 100
+        next [] if remaining <= 0
+        # Remaining work is spread from today (or start date) to the due date.
+        # Overdue issues count in the current period.
+        from = [i.start_date, @today].max
+        to = [i.due_date, @today].max
+        total_wd = working_days(from, to)
         next [] if total_wd.zero?
-        daily = i.estimated_hours.to_f / total_wd
+        daily = remaining / total_wd
         weeks.filter_map do |ws|
-          ov = working_days([i.start_date, ws].max, [i.due_date, ws + 6].min)
+          ov = working_days([from, ws].max, [to, ws + 6].min)
           next if ov.zero?
           hours = daily * ov
           Entry.new(i.assigned_to_id, i.project_id, i.id, ws,

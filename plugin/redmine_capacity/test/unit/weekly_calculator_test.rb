@@ -14,8 +14,8 @@ class WeeklyCalculatorTest < ActiveSupport::TestCase
     Issue.where(project_id: 1).update_all(estimated_hours: nil)
   end
 
-  def calc(from = MON, to = MON + 13)
-    RedmineCapacity::WeeklyCalculator.new([1], from, to)
+  def calc(from = MON, to = MON + 13, today: MON)
+    RedmineCapacity::WeeklyCalculator.new([1], from, to, today: today)
   end
 
   def alloc(attrs = {})
@@ -89,5 +89,29 @@ class WeeklyCalculatorTest < ActiveSupport::TestCase
     closed = IssueStatus.where(is_closed: true).first
     issue(start_date: MON, due_date: MON + 4, estimated_hours: 40, status: closed)
     assert_empty calc.entries
+  end
+
+  def test_done_ratio_reduces_load
+    issue(start_date: MON, due_date: MON + 4, estimated_hours: 40, done_ratio: 50)
+    assert_equal 50.0, calc.totals[[2, MON]] # 20h left of 40h week
+  end
+
+  def test_fully_done_open_issue_has_no_load
+    issue(start_date: MON, due_date: MON + 4, estimated_hours: 40, done_ratio: 100)
+    assert_empty calc.entries
+  end
+
+  def test_remaining_work_starts_today
+    issue(start_date: MON, due_date: MON + 11, estimated_hours: 40, done_ratio: 50)
+    t = calc(today: MON + 7).totals # 20h left over week 2 only
+    assert_equal 0.0, t[[2, MON]]
+    assert_equal 50.0, t[[2, MON + 7]]
+  end
+
+  def test_overdue_issue_counts_in_current_week
+    issue(start_date: MON, due_date: MON + 1, estimated_hours: 20, done_ratio: 0)
+    t = calc(today: MON + 7).totals
+    assert_equal 0.0, t[[2, MON]]
+    assert_equal 50.0, t[[2, MON + 7]] # 20h on Monday only -> 20h in week
   end
 end

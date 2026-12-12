@@ -29,6 +29,7 @@ vi:
   permission_edit_gantt_plus: Đổi ngày công việc trong Gantt+
   label_gantt_read_only: Không thể đổi ngày công việc này ở đây
   label_gantt_save_failed: Không lưu được ngày mới
+  label_gantt_conflict: Có người khác vừa sửa công việc này. Biểu đồ đã được tải lại, vui lòng thử lại
   label_gantt_plus: Gantt+
   label_gantt_show_closed: Hiện cả công việc đã đóng
   label_gantt_empty: Không có công việc nào có ngày để hiển thị

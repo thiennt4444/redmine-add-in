@@ -34,8 +34,11 @@ class GanttPlusControllerTest < Redmine::ControllerTest
 
   D = Date.new(2026, 3, 2)
 
-  def patch_dates(id, start, due, project: 1)
-    patch :update_issue, params: { project_id: project, id: id, start_date: start, due_date: due }
+  def patch_dates(id, start, due, project: 1, lock: :current)
+    lock = Issue.find_by(id: id)&.lock_version if lock == :current
+    params = { project_id: project, id: id, start_date: start, due_date: due }
+    params[:lock_version] = lock unless lock.nil?
+    patch :update_issue, params: params
   end
 
   def editable_issue
@@ -96,5 +99,31 @@ class GanttPlusControllerTest < Redmine::ControllerTest
     get :data, params: { project_id: 1 }
     t = JSON.parse(response.body)['tasks'].find { |x| x['issue_id'] == i.id }
     assert_equal false, t['editable']
+  end
+
+  def test_update_issue_conflict_when_changed_by_someone_else
+    i = editable_issue
+    seen = i.lock_version
+    Issue.find(i.id).update!(subject: 'Edited elsewhere') # bumps lock_version
+    assert_no_difference 'Journal.count' do
+      patch_dates(i.id, (D + 7).to_s, (D + 9).to_s, lock: seen)
+    end
+    assert_response :conflict
+    assert_equal true, JSON.parse(response.body)['conflict']
+    assert_equal D, i.reload.start_date
+  end
+
+  def test_update_issue_requires_lock_version
+    i = editable_issue
+    patch_dates(i.id, (D + 7).to_s, (D + 9).to_s, lock: nil)
+    assert_response :unprocessable_entity
+    assert_equal D, i.reload.start_date
+  end
+
+  def test_data_includes_lock_version
+    i = editable_issue
+    get :data, params: { project_id: 1 }
+    t = JSON.parse(response.body)['tasks'].find { |x| x['issue_id'] == i.id }
+    assert_equal i.lock_version, t['lock_version']
   end
 end

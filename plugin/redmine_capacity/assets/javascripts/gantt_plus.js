@@ -65,7 +65,7 @@
           Accept: 'application/json',
           'X-CSRF-Token': csrfToken()
         },
-        body: JSON.stringify({ start_date: isoDate(start), due_date: isoDate(end) })
+        body: JSON.stringify({ start_date: isoDate(start), due_date: isoDate(end), lock_version: task.lock_version })
       })
         .then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; });

@@ -22,7 +22,11 @@ class GanttPlusController < ApplicationController
     due = parse_iso(params[:due_date])
     return render json: { errors: ['Invalid date'] }, status: :unprocessable_entity unless start && due
 
+    version = Integer(params[:lock_version].to_s, exception: false)
+    return render json: { errors: ['lock_version is required'] }, status: :unprocessable_entity unless version
+
     issue.init_journal(User.current)
+    issue.lock_version = version # optimistic lock: save fails if someone else changed the issue
     issue.safe_attributes = { 'start_date' => start.to_s, 'due_date' => due.to_s }
     unless issue.start_date == start && issue.due_date == due
       return render_forbidden_json
@@ -33,6 +37,8 @@ class GanttPlusController < ApplicationController
     else
       render json: { errors: issue.errors.full_messages }, status: :unprocessable_entity
     end
+  rescue ActiveRecord::StaleObjectError
+    render json: { errors: [l(:label_gantt_conflict)], conflict: true }, status: :conflict
   end
 
   private

@@ -89,6 +89,7 @@ module RedmineCapacity
         custom_class: css_class(issue, due, closed),
         issue_id: issue.id,
         editable: editable?(issue),
+        lock_version: issue.lock_version,
         project_id: issue.project_id,
         url: Rails.application.routes.url_helpers.issue_path(issue),
         project: issue.project.name,

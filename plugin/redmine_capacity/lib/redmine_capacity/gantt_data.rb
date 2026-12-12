@@ -82,6 +82,7 @@ module RedmineCapacity
       {
         id: "i#{issue.id}",
         name: label(issue),
+        subject: issue.subject,
         start: "#{start} 00:00:00",
         end: "#{due} 23:59:59",
         progress: issue.done_ratio.to_i,

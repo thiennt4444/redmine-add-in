@@ -7,3 +7,15 @@
 #gantt-plus .gantt .bar-wrapper.gp-group .bar-label { font-weight: 700; }
 #gantt-plus .gantt .bar-wrapper .bar { fill: var(--g-bar-color); }
 #gantt-plus .gantt .bar-wrapper .bar-progress { fill: var(--g-progress-color); }
+.gp-wrap { display: flex; align-items: flex-start; }
+.gp-wrap #gantt-plus { flex: 1 1 auto; min-width: 0; }
+.gp-list { flex: 0 0 470px; width: 470px; font-size: 12px; box-sizing: border-box;
+           border: 1px solid #ebeff2; border-right: 1px solid #c7c7c7; background: #fff; }
+.gp-row { display: flex; align-items: center; box-sizing: border-box; border-bottom: 1px solid #ebeff2; }
+.gp-head { align-items: flex-end; font-weight: 600; background: #f3f3f3; padding-bottom: 6px; }
+.gp-group-row { background: #f1f5f9; font-weight: 700; }
+.gp-cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; box-sizing: border-box; }
+.gp-c-name { flex: 0 0 210px; width: 210px; }
+.gp-c-user { flex: 0 0 95px; width: 95px; }
+.gp-c-date { flex: 0 0 80px; width: 80px; color: #555; }
+.gp-indent { padding-left: 18px; }

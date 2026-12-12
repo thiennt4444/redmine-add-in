@@ -114,4 +114,29 @@ class WeeklyCalculatorTest < ActiveSupport::TestCase
     assert_equal 0.0, t[[2, MON]]
     assert_equal 50.0, t[[2, MON + 7]] # 20h on Monday only -> 20h in week
   end
+
+  def test_project_allocation_replaces_issue_load_in_covered_weeks
+    issue(start_date: MON, due_date: MON + 11, estimated_hours: 40) # 50% in each of two weeks
+    alloc(percent: 30) # whole project, week 1 only
+    t = calc.totals
+    assert_equal 30.0, t[[2, MON]]
+    assert_equal 50.0, t[[2, MON + 7]] # week 2 not covered: issue load still counts
+  end
+
+  def test_issue_allocation_does_not_replace_other_issues
+    a = issue(start_date: MON, due_date: MON + 4, estimated_hours: 20) # 50%
+    b = issue(start_date: MON, due_date: MON + 4, estimated_hours: 20) # 50%
+    alloc(issue_id: a.id, percent: 10)
+    assert_equal 60.0, calc.totals[[2, MON]] # 10 (issue a) + 50 (issue b)
+  end
+
+  def test_project_allocation_only_replaces_same_user_and_project
+    other = User.find(3)
+    Member.create!(project_id: 1, user_id: 3, role_ids: [1]) unless other.member_of?(Project.find(1))
+    issue(start_date: MON, due_date: MON + 4, estimated_hours: 20, assigned_to_id: 3) # 50% for user 3
+    alloc(percent: 30) # user 2
+    t = calc.totals
+    assert_equal 30.0, t[[2, MON]]
+    assert_equal 50.0, t[[3, MON]]
+  end
 end

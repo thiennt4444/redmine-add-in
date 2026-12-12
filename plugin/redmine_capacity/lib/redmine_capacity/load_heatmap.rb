@@ -9,13 +9,14 @@ module RedmineCapacity
 
     attr_reader :weeks
 
-    def initialize(project, from: Date.today, weeks: 12, role: nil)
+    def initialize(project, from: Date.today, weeks: 12, role: nil, calculator: nil)
       @role = role.presence
-      count = weeks.to_i.clamp(MIN_WEEKS, MAX_WEEKS)
-      start = from.beginning_of_week
       @project_ids = project.self_and_descendants.pluck(:id)
-      ids = @project_ids
-      @calc = WeeklyCalculator.new(ids, start, start + 7 * count - 1)
+      @calc = calculator || begin
+        count = weeks.to_i.clamp(MIN_WEEKS, MAX_WEEKS)
+        start = from.beginning_of_week
+        WeeklyCalculator.new(@project_ids, start, start + 7 * count - 1)
+      end
       @weeks = @calc.weeks
     end
 

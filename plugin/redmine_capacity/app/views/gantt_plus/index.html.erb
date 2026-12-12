@@ -34,7 +34,12 @@
                         due: l(:field_due_date), task: l(:label_issue), done: l(:field_done_ratio), project: l(:field_project) }.to_json %>'></div>
 
 <% if @can_see_load %>
-  <h3 class="gp-heat-title"><%= l(:label_load_heatmap) %></h3>
+  <h3 class="gp-heat-title"><%= l(:label_load_heatmap) %>
+    <%= link_to l(:label_export_excel),
+          project_capacity_export_path(@project, format: 'xlsx', from: params[:heat_from].presence,
+                                       weeks: params[:heat_weeks].presence || 12, role: params[:heat_role].presence),
+          class: 'icon icon-save gp-heat-export' %>
+  </h3>
   <% if @heat.groups.empty? %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% else %>

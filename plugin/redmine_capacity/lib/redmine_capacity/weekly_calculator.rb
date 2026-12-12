@@ -3,6 +3,8 @@ module RedmineCapacity
   #
   # Sources, in priority order:
   #   1. ResourceAllocation rows (explicit %).
+  #      A whole-project allocation (no issue) replaces the issue-derived load of that
+  #      user in that project for the weeks it covers.
   #   2. Open issues with assignee, start/due date and estimated_hours. Remaining hours
   #      (estimated * (1 - done_ratio)) are spread evenly over working days from today
   #      (or start date) to the due date. Skipped when an allocation already covers that issue + user.
@@ -66,6 +68,18 @@ module RedmineCapacity
     end
 
     def allocation_entries
+      @allocation_entries ||= build_allocation_entries
+    end
+
+    # [user_id, project_id, week_start] covered by a whole-project allocation (no issue).
+    # Such an allocation replaces the load derived from that user's issues in that project.
+    def project_cover
+      allocation_entries
+      @project_cover
+    end
+
+    def build_allocation_entries
+      @project_cover = Set.new
       ResourceAllocation.where(project_id: @project_ids).overlapping(@from, @to).flat_map do |a|
         weeks.filter_map do |ws|
           week_wd = working_days(ws, ws + 6)
@@ -73,6 +87,7 @@ module RedmineCapacity
           ov = working_days([a.start_date, ws].max, [a.end_date, ws + 6].min)
           next if ov.zero?
           pct = a.percent * ov.to_f / week_wd
+          @project_cover << [a.user_id, a.project_id, ws] if a.issue_id.nil?
           Entry.new(a.user_id, a.project_id, a.issue_id, ws, pct.round(1),
                     (pct / 100 * weekly_hours(a.user_id)).round(1), :allocation)
         end
@@ -99,6 +114,7 @@ module RedmineCapacity
         next [] if total_wd.zero?
         daily = remaining / total_wd
         weeks.filter_map do |ws|
+          next if project_cover.include?([i.assigned_to_id, i.project_id, ws])
           ov = working_days([from, ws].max, [to, ws + 6].min)
           next if ov.zero?
           hours = daily * ov

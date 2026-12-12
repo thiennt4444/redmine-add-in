@@ -82,4 +82,15 @@ class CapacityExportTest < Redmine::ControllerTest
     get :export, params: { project_id: 1, from: MON.to_s, weeks: 1, role: 'Manager' }
     assert_includes sheet_xml(response.body, 2), User.find(2).name
   end
+
+  def test_team_load_sheet
+    get :export, params: { project_id: 1, from: MON.to_s, weeks: 2 }
+    wb = workbook_xml(response.body)
+    assert_includes wb, 'Team load'
+    xml = sheet_xml(response.body, 4)
+    assert_includes xml, User.find(2).name
+    assert_includes xml, 'Manager (1)'
+    assert_includes xml, '<v>0.5</v>'
+    assert_includes xml, 'W05/1'
+  end
 end

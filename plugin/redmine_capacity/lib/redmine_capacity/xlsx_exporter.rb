@@ -18,8 +18,9 @@ module RedmineCapacity
     Row = Struct.new(:user, :role, :department, :division, :code, :title, :weeks, :project_id, :issue_id)
 
     # group: :project (one row per person x project) or :issue (per person x issue)
-    def initialize(calculator, project_ids, group: :project, today: Date.today, role: nil)
+    def initialize(calculator, project_ids, group: :project, today: Date.today, role: nil, project: nil)
       @role = role.presence
+      @project = project
       @calc = calculator
       @project_ids = project_ids
       @group = group.to_sym == :issue ? :issue : :project
@@ -50,6 +51,7 @@ module RedmineCapacity
         finish(ws, st)
       end
       wb.add_worksheet(name: 'Projects') { |ws| write_projects(ws, st) }
+      wb.add_worksheet(name: I18n.t(:label_load_sheet)) { |ws| write_team_load(ws, st) } if @project
       pkg.to_stream.read
     end
 
@@ -128,7 +130,13 @@ module RedmineCapacity
         late: s.add_style(bg_color: 'DC3545', fg_color: 'FFFFFF', type: :dxf),
         risk: s.add_style(bg_color: 'FFC107', fg_color: '000000', type: :dxf),
         early: s.add_style(bg_color: '0054A6', fg_color: 'FFFFFF', type: :dxf),
-        done: s.add_style(bg_color: 'C6EFCE', type: :dxf)
+        done: s.add_style(bg_color: 'C6EFCE', type: :dxf),
+        h1: s.add_style(bg_color: 'DCFCE7', fg_color: '166534', type: :dxf),
+        h2: s.add_style(bg_color: '86EFAC', fg_color: '14532D', type: :dxf),
+        h3: s.add_style(bg_color: 'FDE68A', fg_color: '78350F', type: :dxf),
+        h4: s.add_style(bg_color: 'F87171', fg_color: 'FFFFFF', type: :dxf),
+        group: s.add_style(b: true, bg_color: 'E2E8F0', border: border),
+        group_pct: s.add_style(b: true, bg_color: 'E2E8F0', border: border, num_fmt: 9, alignment: { horizontal: :right })
       }
     end
 
@@ -289,6 +297,44 @@ module RedmineCapacity
       ws.add_conditional_formatting("#{f}#{PROJ_FIRST_ROW}:#{l}#{last + SPARE_ROWS}", type: :expression,
         formula: "IFERROR(LOOKUP(2,1/($#{f}#{PROJ_FIRST_ROW}:#{f}#{PROJ_FIRST_ROW}<>\"\"),$#{f}#{PROJ_FIRST_ROW}:#{f}#{PROJ_FIRST_ROW})=\"Hoàn thành\",FALSE)",
         dxfId: st[:done], priority: 5)
+    end
+
+    # ---------- sheet "Team load" (same numbers as the Gantt+ heatmap) ----------
+
+    def write_team_load(ws, st)
+      heat = LoadHeatmap.new(@project, calculator: @calc, role: @role)
+      ws.add_row([I18n.t(:label_load_heatmap)], style: st[:group])
+      ws.add_row([I18n.t(:label_export_name)] + heat.weeks.map { |w| self.class.week_label(w) }, style: st[:head])
+      rows = 0
+      heat.groups.each do |role_name, members|
+        avgs = heat.weeks.map { |w| (v = heat.average(members, w)) > 0 ? (v / 100.0).round(3) : nil }
+        ws.add_row(["#{role_name} (#{members.size})"] + avgs,
+                   style: [st[:group]] + Array.new(heat.weeks.size, st[:group_pct]))
+        rows += 1
+        members.each do |u|
+          vals = heat.weeks.map { |w| (v = heat.cell(u, w).percent) > 0 ? (v / 100.0).round(3) : nil }
+          ws.add_row([u.name] + vals, style: [st[:text]] + Array.new(heat.weeks.size, st[:pct]))
+          rows += 1
+        end
+      end
+      ws.column_widths(*([28] + Array.new(heat.weeks.size, 8)))
+      return if rows.zero?
+
+      first = col(1)
+      last = col(heat.weeks.size)
+      top = "#{first}3"
+      range = "#{first}3:#{last}#{2 + rows}"
+      [[:h4, "#{top}>1"], [:h3, "AND(#{top}>=0.8,#{top}<=1)"], [:h2, "AND(#{top}>=0.5,#{top}<0.8)"],
+       [:h1, "AND(#{top}>0,#{top}<0.5)"]].each_with_index do |(key, formula), i|
+        ws.add_conditional_formatting(range, type: :expression, formula: formula, dxfId: st[key], priority: 1 + i)
+      end
+      ws.sheet_view.pane do |p|
+        p.top_left_cell = 'B3'
+        p.state = :frozen
+        p.x_split = 1
+        p.y_split = 2
+        p.active_pane = :bottom_right
+      end
     end
   end
 end

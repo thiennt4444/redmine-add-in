@@ -9,6 +9,8 @@ Plugin cho Redmine 6.0, thêm hai thứ Redmine chưa có:
 
 ## 1. Cài đặt
 
+Hướng dẫn đầy đủ từng bước, kèm Docker, nâng cấp, gỡ và xử lý lỗi: xem [INSTALL.md](INSTALL.md). Tóm tắt:
+
 Trên máy chủ Redmine, trong thư mục Redmine:
 
 ```bash

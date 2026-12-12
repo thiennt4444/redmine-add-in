@@ -7,4 +7,4 @@ up:
 down: ; docker rm -f $(NAME)
 logs: ; docker logs -f $(NAME)
 test:
-	docker exec -e RAILS_ENV=test $(NAME) sh -c "bundle exec rake db:migrate redmine:plugins:migrate && bundle exec rake redmine:plugins:test NAME=redmine_capacity"
+	docker exec -e RAILS_ENV=test $(NAME) sh -c "rm -f sqlite/test.db && bundle exec rake db:migrate redmine:plugins:migrate && bundle exec rake redmine:plugins:test NAME=redmine_capacity"

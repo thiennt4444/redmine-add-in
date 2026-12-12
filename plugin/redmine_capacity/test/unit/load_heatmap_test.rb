@@ -55,4 +55,31 @@ class LoadHeatmapTest < ActiveSupport::TestCase
     alloc(2, 50) # not a child of project 1
     assert_empty heat.users
   end
+
+  def roles_setup
+    # user 2 is Manager (role 1) in project 1; add user 3 as Developer (role 2)
+    Member.create!(project_id: 1, user_id: 3, role_ids: [2]) unless User.find(3).member_of?(@project)
+    alloc(1, 40, user_id: 2)
+    alloc(1, 60, user_id: 3)
+  end
+
+  def test_groups_by_role_in_role_order
+    roles_setup
+    names = RedmineCapacity::LoadHeatmap.new(@project, from: MON, weeks: 4).groups.map(&:first)
+    assert_equal ['Manager', 'Developer'], names
+  end
+
+  def test_role_filter_keeps_only_that_group
+    roles_setup
+    h = RedmineCapacity::LoadHeatmap.new(@project, from: MON, weeks: 4, role: 'Developer')
+    assert_equal [User.find(3)], h.users
+    assert_equal ['Developer'], h.groups.map(&:first)
+  end
+
+  def test_group_average
+    roles_setup
+    h = RedmineCapacity::LoadHeatmap.new(@project, from: MON, weeks: 4)
+    assert_equal 50.0, h.average([User.find(2), User.find(3)], MON)
+    assert_equal 0.0, h.average([], MON)
+  end
 end

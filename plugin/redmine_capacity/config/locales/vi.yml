@@ -31,6 +31,8 @@ vi:
   label_gantt_save_failed: Không lưu được ngày mới
   label_gantt_conflict: Có người khác vừa sửa công việc này. Biểu đồ đã được tải lại, vui lòng thử lại
   label_load_heatmap: Tải nhân sự theo tuần
+  label_load_average: Trung bình nhóm
+  label_export_all_roles: Mọi vai trò
   label_load_from: Từ ngày
   label_load_weeks: Số tuần
   label_gantt_plus: Gantt+

@@ -74,4 +74,12 @@ class CapacityExportTest < Redmine::ControllerTest
     get :export, params: { project_id: 1 }
     assert_response :forbidden
   end
+
+  def test_export_role_filter
+    get :export, params: { project_id: 1, from: MON.to_s, weeks: 1, role: 'Developer' }
+    assert_response :success
+    assert_not_includes sheet_xml(response.body, 2), User.find(2).name
+    get :export, params: { project_id: 1, from: MON.to_s, weeks: 1, role: 'Manager' }
+    assert_includes sheet_xml(response.body, 2), User.find(2).name
+  end
 end

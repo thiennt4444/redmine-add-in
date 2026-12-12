@@ -8,7 +8,8 @@ class GanttPlusController < ApplicationController
     return unless @can_see_load
 
     from = parse_iso(params[:heat_from]) || Date.today
-    @heat = RedmineCapacity::LoadHeatmap.new(@project, from: from, weeks: params[:heat_weeks] || 12)
+    @heat = RedmineCapacity::LoadHeatmap.new(@project, from: from, weeks: params[:heat_weeks] || 12,
+                                                role: params[:heat_role])
   end
 
   def data

@@ -18,7 +18,8 @@ module RedmineCapacity
     Row = Struct.new(:user, :role, :department, :division, :code, :title, :weeks, :project_id, :issue_id)
 
     # group: :project (one row per person x project) or :issue (per person x issue)
-    def initialize(calculator, project_ids, group: :project, today: Date.today)
+    def initialize(calculator, project_ids, group: :project, today: Date.today, role: nil)
+      @role = role.presence
       @calc = calculator
       @project_ids = project_ids
       @group = group.to_sym == :issue ? :issue : :project
@@ -78,6 +79,7 @@ module RedmineCapacity
                 issue ? "##{issue.id} #{issue.subject}" : project.name, weeks,
                 project.id, issue&.id)
       end.compact
+      out = out.select { |r| r.role.to_s.split(', ').include?(@role) } if @role
       out.sort_by { |r| [r.user.to_s.downcase, r.title.to_s.downcase] }
     end
 

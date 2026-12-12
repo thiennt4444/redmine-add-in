@@ -31,3 +31,6 @@
 .gp-h4 { background: #f87171; color: #fff; font-weight: 700; }
 .gp-heat-legend span { display: inline-block; padding: 2px 8px; margin-right: 4px; border-radius: 3px; font-size: 11px; }
 .gp-filter label { margin-right: 14px; }
+.gp-heat tr.gp-heat-group th { background: #e2e8f0; font-weight: 700; }
+.gp-heat tr.gp-heat-group td { font-weight: 700; }
+.gp-heat th.gp-heat-member { padding-left: 18px; font-weight: 400; }

@@ -7,6 +7,8 @@ class CapacityController < ApplicationController
     from = parse_date(params[:from]) || Date.today
     @calc = RedmineCapacity::WeeklyCalculator.new(@project.self_and_descendants.pluck(:id), from, from + 27)
     @totals = @calc.totals
+    @role_names = Role.givable.joins(:members).where(members: { project_id: @project.self_and_descendants.pluck(:id) })
+                      .distinct.sort_by(&:position).map(&:name)
   end
 
   def export
@@ -16,7 +18,7 @@ class CapacityController < ApplicationController
     ids = @project.self_and_descendants.pluck(:id)
     calc = RedmineCapacity::WeeklyCalculator.new(ids, from, from.beginning_of_week + 7 * weeks - 1)
     group = params[:group] == 'issue' ? :issue : :project
-    data = RedmineCapacity::XlsxExporter.new(calc, ids, group: group).to_xlsx
+    data = RedmineCapacity::XlsxExporter.new(calc, ids, group: group, role: params[:role]).to_xlsx
     send_data data, filename: "capacity_#{@project.identifier}_#{from.beginning_of_week}.xlsx",
                     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   end

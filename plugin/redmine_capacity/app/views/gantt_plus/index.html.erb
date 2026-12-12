@@ -12,6 +12,8 @@
   <label><%= check_box_tag 'closed', '1', @show_closed %> <%= l(:label_gantt_show_closed) %></label>
   <% if @can_see_load %>
     <label><%= l(:label_load_from) %> <%= date_field_tag 'heat_from', params[:heat_from] %></label>
+    <label><%= l(:label_role) %>
+      <%= select_tag 'heat_role', options_for_select([[l(:label_all), '']] + @heat.roles, params[:heat_role]) %></label>
     <label><%= l(:label_load_weeks) %>
       <%= select_tag 'heat_weeks', options_for_select([8, 12, 20, 26], params[:heat_weeks] || 12) %></label>
   <% end %>
@@ -33,7 +35,7 @@
 
 <% if @can_see_load %>
   <h3 class="gp-heat-title"><%= l(:label_load_heatmap) %></h3>
-  <% if @heat.users.empty? %>
+  <% if @heat.groups.empty? %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% else %>
     <div class="gp-heat-scroll">
@@ -47,17 +49,28 @@
         </tr>
       </thead>
       <tbody>
-        <% @heat.users.each do |u| %>
-          <tr>
-            <th class="gp-heat-user"><%= link_to_user u %></th>
+        <% @heat.groups.each do |role_name, members| %>
+          <tr class="gp-heat-group">
+            <th class="gp-heat-user"><%= role_name %> (<%= members.size %>)</th>
             <% @heat.weeks.each do |w| %>
-              <% c = @heat.cell(u, w) %>
-              <td class="gp-h<%= RedmineCapacity::LoadHeatmap.level(c.percent) %>"
-                  title="<%= c.breakdown.map { |n, p| "#{n}: #{p}%" }.join(' | ') %>">
-                <%= c.percent > 0 ? "#{c.percent.round}%" : '' %>
+              <% avg = @heat.average(members, w) %>
+              <td class="gp-h<%= RedmineCapacity::LoadHeatmap.level(avg) %>" title="<%= l(:label_load_average) %>">
+                <%= avg > 0 ? "#{avg.round}%" : '' %>
               </td>
             <% end %>
           </tr>
+          <% members.each do |u| %>
+            <tr>
+              <th class="gp-heat-user gp-heat-member"><%= link_to_user u %></th>
+              <% @heat.weeks.each do |w| %>
+                <% c = @heat.cell(u, w) %>
+                <td class="gp-h<%= RedmineCapacity::LoadHeatmap.level(c.percent) %>"
+                    title="<%= c.breakdown.map { |n, p| "#{n}: #{p}%" }.join(' | ') %>">
+                  <%= c.percent > 0 ? "#{c.percent.round}%" : '' %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
         <% end %>
       </tbody>
     </table>

@@ -1,5 +1,8 @@
 <div class="contextual">
-  <%= link_to l(:label_export_excel), project_capacity_export_path(@project, format: 'xlsx'), class: 'icon icon-save' %>
+  <%= form_tag project_capacity_export_path(@project, format: 'xlsx'), method: :get, style: 'display:inline' do %>
+    <%= select_tag 'role', options_for_select([[l(:label_export_all_roles), '']] + @role_names) %>
+    <%= submit_tag l(:label_export_excel), name: nil, class: 'small' %>
+  <% end %>
   <%= link_to l(:label_allocations), project_allocations_path(@project), class: 'icon icon-list' %>
 </div>
 <h2><%= l(:label_capacity) %></h2>

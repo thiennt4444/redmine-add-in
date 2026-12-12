@@ -1,0 +1,23 @@
+<% html_title l(:label_gantt_plus) %>
+<% content_for :header_tags do %>
+  <%= stylesheet_link_tag 'frappe-gantt', plugin: 'redmine_capacity' %>
+  <%= stylesheet_link_tag 'gantt_plus', plugin: 'redmine_capacity' %>
+  <%= javascript_include_tag 'frappe-gantt.umd', plugin: 'redmine_capacity' %>
+  <%= javascript_include_tag 'gantt_plus', plugin: 'redmine_capacity' %>
+<% end %>
+
+<h2><%= l(:label_gantt_plus) %></h2>
+
+<%= form_tag project_gantt_plus_path(@project), method: :get, class: 'gp-filter' do %>
+  <label><%= check_box_tag 'closed', '1', @show_closed %> <%= l(:label_gantt_show_closed) %></label>
+  <%= submit_tag l(:button_apply), name: nil, class: 'small' %>
+<% end %>
+
+<div id="gantt-plus"
+     data-url="<%= project_gantt_plus_data_path(@project, closed: (@show_closed ? '1' : nil)) %>"
+     data-lang="<%= current_language.to_s %>"
+     data-empty="<%= l(:label_gantt_empty) %>"
+     data-truncated="<%= l(:label_gantt_truncated) %>"
+     data-open="<%= l(:label_gantt_open_issue) %>"
+     data-labels='<%= { assignee: l(:field_assigned_to), status: l(:field_status), start: l(:field_start_date),
+                        due: l(:field_due_date), done: l(:field_done_ratio), project: l(:field_project) }.to_json %>'></div>

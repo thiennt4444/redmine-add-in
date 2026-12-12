@@ -11,9 +11,12 @@ Redmine::Plugin.register :redmine_capacity do
 
   project_module :capacity do
     permission :view_capacity, { capacity: [:index, :export], capacity_allocations: [:index] }, read: true
+    permission :view_gantt_plus, { gantt_plus: [:index, :data] }, read: true
     permission :manage_capacity, { capacity: [:update_hours],
                                    capacity_allocations: [:new, :create, :edit, :update, :destroy] }
   end
+  menu :project_menu, :gantt_plus, { controller: 'gantt_plus', action: 'index' },
+       caption: :label_gantt_plus, after: :gantt, param: :project_id
   menu :project_menu, :capacity, { controller: 'capacity', action: 'index' },
        caption: :label_capacity, after: :gantt, param: :project_id
 end

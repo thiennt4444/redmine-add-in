@@ -26,6 +26,12 @@ vi:
   label_export_projects_leader: 'Leader: nhập cột TIẾN ĐỘ và TRẠNG THÁI hằng tuần'
   label_export_invalid_list: Vui lòng chọn từ danh sách
   label_export_pick_list: Chọn một giá trị từ danh sách
+  label_gantt_plus: Gantt+
+  label_gantt_show_closed: Hiện cả công việc đã đóng
+  label_gantt_empty: Không có công việc nào có ngày để hiển thị
+  label_gantt_truncated: Quá nhiều công việc, chỉ hiện 1000 công việc đầu
+  label_gantt_open_issue: Mở công việc
+  permission_view_gantt_plus: Xem Gantt+
   label_weekly_hours: Giờ làm việc chuẩn mỗi tuần
   label_hours_per_week: Giờ/tuần
   label_allocations: Phân bổ nhân sự

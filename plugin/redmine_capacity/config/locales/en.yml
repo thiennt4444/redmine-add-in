@@ -26,6 +26,12 @@ en:
   label_export_projects_leader: Leaders enter Schedule and weekly Status
   label_export_invalid_list: Please choose a value from the list
   label_export_pick_list: Choose a value from the list
+  label_gantt_plus: Gantt+
+  label_gantt_show_closed: Show closed issues
+  label_gantt_empty: No issues with dates to display
+  label_gantt_truncated: Too many issues; only the first 1000 are shown
+  label_gantt_open_issue: Open issue
+  permission_view_gantt_plus: View Gantt+
   label_weekly_hours: Weekly working hours
   label_hours_per_week: Hours per week
   label_allocations: Allocations

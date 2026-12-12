@@ -1,0 +1,15 @@
+require_relative 'lib/redmine_capacity'
+
+Redmine::Plugin.register :redmine_capacity do
+  name 'Redmine Capacity & Gantt'
+  author 'Team'
+  description 'Weekly capacity per person (Excel export) and an interactive Gantt chart'
+  version '0.1.0'
+  requires_redmine version_or_higher: '5.0'
+
+  settings default: { 'weekly_hours' => '40' }, partial: 'settings/capacity'
+
+  permission :view_capacity, { capacity: [:index] }, read: true
+  menu :project_menu, :capacity, { controller: 'capacity', action: 'index' },
+       caption: :label_capacity, after: :gantt, param: :project_id
+end

@@ -9,7 +9,11 @@ Redmine::Plugin.register :redmine_capacity do
 
   settings default: { 'weekly_hours' => '40' }, partial: 'settings/capacity'
 
-  permission :view_capacity, { capacity: [:index] }, read: true
+  project_module :capacity do
+    permission :view_capacity, { capacity: [:index], capacity_allocations: [:index] }, read: true
+    permission :manage_capacity, { capacity: [:update_hours],
+                                   capacity_allocations: [:new, :create, :edit, :update, :destroy] }
+  end
   menu :project_menu, :capacity, { controller: 'capacity', action: 'index' },
        caption: :label_capacity, after: :gantt, param: :project_id
 end

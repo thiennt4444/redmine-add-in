@@ -1,0 +1,31 @@
+<div class="contextual">
+  <% if User.current.allowed_to?(:manage_capacity, @project) %>
+    <%= link_to l(:label_allocation_new), new_project_allocation_path(@project), class: 'icon icon-add' %>
+  <% end %>
+</div>
+<h2><%= l(:label_allocations) %></h2>
+<% if @allocations.empty? %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% else %>
+<table class="list">
+  <thead><tr><th><%= l(:field_user) %></th><th><%= l(:field_issue) %></th>
+  <th><%= l(:field_start_date) %></th><th><%= l(:field_due_date) %></th><th>%</th><th></th></tr></thead>
+  <tbody>
+  <% @allocations.each do |a| %>
+    <tr>
+      <td><%= link_to_user a.user %></td>
+      <td><%= a.issue ? link_to_issue(a.issue) : '-' %></td>
+      <td><%= format_date a.start_date %></td><td><%= format_date a.end_date %></td>
+      <td><%= a.percent %></td>
+      <td class="buttons">
+      <% if User.current.allowed_to?(:manage_capacity, @project) %>
+        <%= link_to l(:button_edit), edit_project_allocation_path(@project, a), class: 'icon icon-edit' %>
+        <%= link_to l(:button_delete), project_allocation_path(@project, a), method: :delete,
+              data: { confirm: l(:text_are_you_sure) }, class: 'icon icon-del' %>
+      <% end %>
+      </td>
+    </tr>
+  <% end %>
+  </tbody>
+</table>
+<% end %>

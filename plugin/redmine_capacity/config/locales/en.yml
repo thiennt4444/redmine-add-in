@@ -1,3 +1,22 @@
 en:
   label_capacity: Capacity
   setting_weekly_hours: Default weekly hours
+  label_weekly_hours: Weekly working hours
+  label_hours_per_week: Hours per week
+  label_allocations: Allocations
+  label_allocation_new: New allocation
+  error_capacity_hours: Invalid weekly hours
+  project_module_capacity: Capacity
+  permission_view_capacity: View capacity
+  permission_manage_capacity: Manage capacity
+  activerecord:
+    attributes:
+      resource_allocation:
+        user_id: User
+        issue_id: Issue
+        start_date: Start date
+        end_date: End date
+        percent: Allocation (%)
+    errors:
+      messages:
+        greater_than_start_date: must be on or after the start date

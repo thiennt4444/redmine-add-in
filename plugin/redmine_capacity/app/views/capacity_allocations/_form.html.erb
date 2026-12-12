@@ -1,0 +1,9 @@
+<%= error_messages_for 'allocation' %>
+<div class="box tabular">
+  <p><%= f.select :user_id, @project.users.active.sorted.map { |u| [u.name, u.id] }, required: true %></p>
+  <p><%= f.select :issue_id, @project.issues.open.order(:id).map { |i| ["##{i.id} #{i.subject}", i.id] },
+        include_blank: true %></p>
+  <p><%= f.date_field :start_date, required: true %></p>
+  <p><%= f.date_field :end_date, required: true %></p>
+  <p><%= f.number_field :percent, min: 1, max: 100, required: true %></p>
+</div>

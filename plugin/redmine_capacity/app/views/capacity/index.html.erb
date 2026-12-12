@@ -1,2 +1,20 @@
+<div class="contextual">
+  <%= link_to l(:label_allocations), project_allocations_path(@project), class: 'icon icon-list' %>
+</div>
 <h2><%= l(:label_capacity) %></h2>
-<p>Capacity plugin is installed. (placeholder)</p>
+<h3><%= l(:label_weekly_hours) %></h3>
+<%= form_tag project_capacity_hours_path(@project), method: :patch do %>
+  <table class="list">
+    <thead><tr><th><%= l(:field_user) %></th><th><%= l(:label_hours_per_week) %></th></tr></thead>
+    <tbody>
+    <% @members.each do |u| %>
+      <tr><td><%= link_to_user u %></td>
+      <td><%= number_field_tag "hours[#{u.id}]", @hours[u], step: 0.5, min: 1, max: 80, style: 'width:6em',
+              disabled: !User.current.allowed_to?(:manage_capacity, @project) %></td></tr>
+    <% end %>
+    </tbody>
+  </table>
+  <% if User.current.allowed_to?(:manage_capacity, @project) %>
+    <p><%= submit_tag l(:button_save) %></p>
+  <% end %>
+<% end %>

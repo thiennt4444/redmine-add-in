@@ -1,3 +1,22 @@
 vi:
   label_capacity: Năng lực
   setting_weekly_hours: Giờ làm chuẩn mỗi tuần
+  label_weekly_hours: Giờ làm việc chuẩn mỗi tuần
+  label_hours_per_week: Giờ/tuần
+  label_allocations: Phân bổ nhân sự
+  label_allocation_new: Thêm phân bổ
+  error_capacity_hours: Giờ/tuần không hợp lệ
+  project_module_capacity: Năng lực
+  permission_view_capacity: Xem năng lực
+  permission_manage_capacity: Quản lý năng lực
+  activerecord:
+    attributes:
+      resource_allocation:
+        user_id: Nhân sự
+        issue_id: Công việc
+        start_date: Ngày bắt đầu
+        end_date: Ngày kết thúc
+        percent: Phân bổ (%)
+    errors:
+      messages:
+        greater_than_start_date: phải từ ngày bắt đầu trở đi

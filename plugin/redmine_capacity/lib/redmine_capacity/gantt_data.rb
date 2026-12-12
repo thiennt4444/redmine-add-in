@@ -15,7 +15,7 @@ module RedmineCapacity
       issues = load_issues
       shown = issues.map(&:id).to_set
       deps = dependencies(shown)
-      { tasks: issues.first(MAX_TASKS).map { |i| task(i, deps[i.id]) },
+      { tasks: with_groups(issues.first(MAX_TASKS), deps),
         truncated: issues.size > MAX_TASKS,
         today: @today.to_s }
     end
@@ -29,6 +29,39 @@ module RedmineCapacity
       scope = scope.open unless @show_closed
       scope.includes(:project, :status, :assigned_to)
            .order(:project_id, :root_id, :lft).limit(MAX_TASKS + 1).to_a
+    end
+
+    # Issues ordered by project tree, each project preceded by a summary row
+    # when more than one project is shown.
+    def with_groups(issues, deps)
+      issues = issues.sort_by { |i| [i.project.lft.to_i, i.project_id, i.root_id.to_i, i.lft.to_i] }
+      tasks = issues.map { |i| task(i, deps[i.id]) }
+      return tasks if issues.map(&:project_id).uniq.size < 2
+
+      out = []
+      issues.zip(tasks).chunk_while { |(a, _), (b, _)| a.project_id == b.project_id }.each do |chunk|
+        out << group_task(chunk.first.first.project, chunk.map(&:last))
+        out.concat(chunk.map(&:last))
+      end
+      out
+    end
+
+    def group_task(project, tasks)
+      done = (tasks.sum { |t| t[:progress] } / tasks.size.to_f).round
+      depth = [project.ancestors.size - @project.ancestors.size, 0].max
+      {
+        id: "p#{project.id}",
+        name: ('› ' * depth) + project.name,
+        start: tasks.map { |t| t[:start] }.min,
+        end: tasks.map { |t| t[:end] }.max,
+        progress: done,
+        dependencies: [],
+        custom_class: 'gp-group',
+        is_group: true,
+        project_id: project.id,
+        project: project.name,
+        url: Rails.application.routes.url_helpers.project_path(project)
+      }
     end
 
     # { issue_id => ["i12", ...] } : "precedes" means the target depends on the source.
@@ -55,6 +88,7 @@ module RedmineCapacity
         dependencies: Array(deps),
         custom_class: css_class(issue, due, closed),
         issue_id: issue.id,
+        project_id: issue.project_id,
         url: Rails.application.routes.url_helpers.issue_path(issue),
         project: issue.project.name,
         status: issue.status.name,

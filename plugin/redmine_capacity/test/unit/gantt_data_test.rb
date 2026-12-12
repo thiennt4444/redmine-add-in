@@ -64,6 +64,27 @@ class GanttDataTest < ActiveSupport::TestCase
     assert_empty t["i#{a.id}"][:dependencies]
   end
 
+  def test_no_group_rows_for_a_single_project
+    gen(start_date: D, due_date: D + 1)
+    assert_empty data[:tasks].select { |t| t[:is_group] }
+  end
+
+  def test_group_rows_when_subproject_issues_exist
+    a = gen(start_date: D, due_date: D + 3, done_ratio: 100)
+    sub = Project.find(3)
+    b = Issue.generate!(project_id: sub.id, start_date: D + 2, due_date: D + 9, done_ratio: 0)
+    tasks = RedmineCapacity::GanttData.new(@project, User.find(1), today: D).as_json[:tasks]
+    groups = tasks.select { |t| t[:is_group] }
+    assert_equal [@project.id, sub.id].sort, groups.map { |g| g[:project_id] }.sort
+    pg = groups.find { |g| g[:project_id] == @project.id }
+    assert_equal "#{D} 00:00:00", pg[:start]
+    assert_equal 100, pg[:progress]
+    # each group row comes right before its issues
+    ids = tasks.map { |t| t[:id] }
+    assert_equal ids.index("p#{@project.id}") + 1, ids.index("i#{a.id}")
+    assert_equal ids.index("p#{sub.id}") + 1, ids.index("i#{b.id}")
+  end
+
   def test_hidden_from_user_without_access
     gen(start_date: D, due_date: D + 1)
     anon = User.anonymous

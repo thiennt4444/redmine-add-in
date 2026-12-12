@@ -3,5 +3,7 @@
 #gantt-plus .gantt .bar-wrapper.gp-open { --g-bar-color: #dbeafe; --g-progress-color: #3b82f6; }
 #gantt-plus .gantt .bar-wrapper.gp-late { --g-bar-color: #fee2e2; --g-progress-color: #ef4444; }
 #gantt-plus .gantt .bar-wrapper.gp-closed { --g-bar-color: #e5e7eb; --g-progress-color: #9ca3af; }
+#gantt-plus .gantt .bar-wrapper.gp-group { --g-bar-color: #cbd5e1; --g-progress-color: #64748b; }
+#gantt-plus .gantt .bar-wrapper.gp-group .bar-label { font-weight: 700; }
 #gantt-plus .gantt .bar-wrapper .bar { fill: var(--g-bar-color); }
 #gantt-plus .gantt .bar-wrapper .bar-progress { fill: var(--g-progress-color); }

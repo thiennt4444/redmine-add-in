@@ -23,8 +23,27 @@
           note.textContent = el.dataset.truncated;
           el.parentNode.insertBefore(note, el);
         }
+
+        var all = data.tasks;
+        var collapsed = {}; // project_id => true
+
+        // Frappe Gantt mutates the tasks it is given, so every render gets fresh copies.
+        function visibleTasks() {
+          var shown = {};
+          var list = all.filter(function (t) {
+            var keep = t.is_group || !collapsed[t.project_id];
+            if (keep) shown[t.id] = true;
+            return keep;
+          });
+          return JSON.parse(JSON.stringify(list)).map(function (t) {
+            t.dependencies = (t.dependencies || []).filter(function (d) { return shown[d]; });
+            if (t.is_group) t.name = (collapsed[t.project_id] ? '\u25B8 ' : '\u25BE ') + t.name;
+            return t;
+          });
+        }
+
         var V = Gantt.VIEW_MODE;
-        window.gpGantt = new Gantt(el, data.tasks, {
+        var chart = new Gantt(el, visibleTasks(), {
           view_mode: 'Week',
           view_modes: [V.DAY, V.WEEK, V.MONTH, V.YEAR],
           view_mode_select: true,
@@ -32,8 +51,14 @@
           readonly: true,
           language: el.dataset.lang || 'en',
           bar_height: 24,
+          on_click: function (task) {
+            if (!task.is_group) return;
+            collapsed[task.project_id] = !collapsed[task.project_id];
+            chart.refresh(visibleTasks());
+          },
           popup: function (ctx) {
             var t = ctx.task;
+            if (t.is_group) return false;
             ctx.set_title(esc(t.name));
             ctx.set_subtitle(esc(t.project));
             ctx.set_details(
@@ -46,6 +71,7 @@
             ctx.add_action(esc(el.dataset.open), function (task) { window.location = task.url; });
           }
         });
+        window.gpGantt = chart;
       })
       .catch(function (e) {
         el.textContent = 'Error: ' + e;

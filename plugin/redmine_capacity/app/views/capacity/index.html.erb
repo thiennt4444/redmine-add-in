@@ -1,4 +1,5 @@
 <div class="contextual">
+  <%= link_to l(:label_export_excel), project_capacity_export_path(@project, format: 'xlsx'), class: 'icon icon-save' %>
   <%= link_to l(:label_allocations), project_allocations_path(@project), class: 'icon icon-list' %>
 </div>
 <h2><%= l(:label_capacity) %></h2>

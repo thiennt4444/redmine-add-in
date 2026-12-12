@@ -3,6 +3,16 @@ vi:
   setting_weekly_hours: Giờ làm chuẩn mỗi tuần
   setting_holidays: Ngày nghỉ lễ
   label_weekly_load: Tải theo tuần (%)
+  label_export_excel: Xuất Excel
+  label_export_guide: Hướng dẫn
+  label_export_guide_text: Tất cả NS phải nhập vào tuần này và ít nhất phải có tuần kế tiếp. Trước 15h00 thứ 5 hằng tuần
+  label_export_name: Họ tên
+  label_export_role: Vai trò
+  label_export_department: Phòng
+  label_export_division: Bộ phận
+  label_export_id: ID
+  label_export_item: Tên hạng mục
+  label_export_weekly_share: Tỉ trọng phân bổ cho từng công việc theo tuần
   label_weekly_hours: Giờ làm việc chuẩn mỗi tuần
   label_hours_per_week: Giờ/tuần
   label_allocations: Phân bổ nhân sự

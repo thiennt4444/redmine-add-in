@@ -3,6 +3,7 @@ USER root
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /usr/src/redmine
+COPY plugin/redmine_capacity/Gemfile plugins/redmine_capacity/Gemfile
 RUN printf 'production:\n  adapter: sqlite3\n  database: sqlite/redmine.db\ndevelopment:\n  adapter: sqlite3\n  database: sqlite/dev.db\ntest:\n  adapter: sqlite3\n  database: sqlite/test.db\n' > config/database.yml \
     && mkdir -p sqlite && chown redmine:redmine sqlite \
     && bundle config unset without && bundle install

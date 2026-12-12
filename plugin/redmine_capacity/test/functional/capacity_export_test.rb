@@ -1,0 +1,49 @@
+require File.expand_path('../../../../../test/test_helper', __FILE__)
+require 'zip'
+
+class CapacityExportTest < Redmine::ControllerTest
+  tests CapacityController
+  fixtures :projects, :users, :members, :member_roles, :roles, :enabled_modules, :issues, :trackers,
+           :issue_statuses, :enumerations, :projects_trackers
+
+  MON = Date.new(2026, 1, 5)
+
+  def setup
+    Setting.non_working_week_days = %w[6 7]
+    Setting.plugin_redmine_capacity = { 'weekly_hours' => '40', 'holidays' => '' }
+    ResourceAllocation.delete_all
+    EnabledModule.create!(project_id: 1, name: 'capacity')
+    Role.find(1).add_permission!(:view_capacity)
+    @request.session[:user_id] = 2
+    ResourceAllocation.create!(user_id: 2, project_id: 1, start_date: MON, end_date: MON + 4, percent: 50)
+  end
+
+  def sheet_xml(body)
+    Zip::File.open_buffer(StringIO.new(body)) { |z| return z.read('xl/worksheets/sheet1.xml') }
+  end
+
+  def test_export_xlsx_layout
+    get :export, params: { project_id: 1, from: MON.to_s, weeks: 2 }
+    assert_response :success
+    assert_match(/spreadsheetml/, response.media_type)
+    xml = sheet_xml(response.body)
+    assert_includes xml, 'W05/1'
+    assert_includes xml, 'W12/1'
+    assert_includes xml, User.find(2).name
+    assert_includes xml, 'ecookbook'
+    assert_includes xml, '<v>0.5</v>'
+    assert_includes xml, 'SUBTOTAL(9,G7:G7)'
+  end
+
+  def test_export_without_data_still_builds
+    ResourceAllocation.delete_all
+    get :export, params: { project_id: 1, from: MON.to_s, weeks: 1 }
+    assert_response :success
+  end
+
+  def test_export_denied_without_permission
+    Role.find(1).remove_permission!(:view_capacity)
+    get :export, params: { project_id: 1 }
+    assert_response :forbidden
+  end
+end

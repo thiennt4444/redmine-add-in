@@ -3,6 +3,16 @@ en:
   setting_weekly_hours: Default weekly hours
   setting_holidays: Holidays
   label_weekly_load: Weekly load (%)
+  label_export_excel: Export Excel
+  label_export_guide: Guide
+  label_export_guide_text: Fill in this week and at least the next week before 15:00 Thursday every week
+  label_export_name: Full name
+  label_export_role: Role
+  label_export_department: Department
+  label_export_division: Division
+  label_export_id: ID
+  label_export_item: Item
+  label_export_weekly_share: Weekly allocation per item
   label_weekly_hours: Weekly working hours
   label_hours_per_week: Hours per week
   label_allocations: Allocations
